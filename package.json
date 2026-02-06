@@ -1,0 +1,42 @@
+{
+  "name": "my-video",
+  "version": "1.0.0",
+  "description": "My Remotion video",
+  "repository": {},
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@fontsource/orbitron": "^5.2.8",
+    "@react-three/drei": "9.108.0",
+    "@react-three/fiber": "8.17.6",
+    "@remotion/cli": "4.0.410",
+    "@remotion/media": "4.0.410",
+    "@remotion/media-utils": "^4.0.410",
+    "@remotion/tailwind-v4": "4.0.410",
+    "@remotion/three": "4.0.410",
+    "@types/three": "0.165.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.410",
+    "tailwindcss": "4.0.0",
+    "three": "0.165.0",
+    "zod": "^3.22.3"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.410",
+    "@types/react": "18.3.3",
+    "@types/web": "0.0.166",
+    "eslint": "9.19.0",
+    "prettier": "3.6.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}
