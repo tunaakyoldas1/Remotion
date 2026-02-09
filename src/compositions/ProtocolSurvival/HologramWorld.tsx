@@ -1,9 +1,8 @@
 import React, { useRef, useMemo, Suspense } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { ThreeCanvas } from '@remotion/three';
+import { useFrame, Canvas } from '@react-three/fiber';
 import { useGLTF, Center } from '@react-three/drei';
 import * as THREE from 'three';
-import { staticFile } from 'remotion';
+import { staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender, AbsoluteFill } from 'remotion';
 
 useGLTF.preload(staticFile('/assets/images/fantasy creature 3d model.glb'));
 
@@ -47,6 +46,11 @@ const RotatingModel = React.memo(({ color, scale = 2, posY = 0, posX = 0, rotati
     const groupRef = useRef<THREE.Group>(null);
     const { scene } = useGLTF(staticFile('/assets/images/fantasy creature 3d model.glb'));
 
+    // Deterministic Time Logic
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const time = frame / fps;
+
     // 1. Clone material ONCE - empty deps!
     const material = useMemo(() => {
         return HologramMaterial.clone();
@@ -70,18 +74,20 @@ const RotatingModel = React.memo(({ color, scale = 2, posY = 0, posX = 0, rotati
         material.uniforms.color.value.set(color);
     }, [color, material]);
 
-    useFrame(({ clock }) => {
+    // Use useFrame for rotation but override time-based uniforms with deterministic value
+    useFrame(() => {
         if (groupRef.current) {
-            groupRef.current.rotation.y += rotationSpeed;
+            // Rotation is also frame-based now to be perfectly deterministic
+            groupRef.current.rotation.y = rotationSpeed * frame; // or rotationSpeed * frame * factor
         }
         if (material) {
-            material.uniforms.time.value = clock.getElapsedTime();
+            material.uniforms.time.value = time;
         }
     });
 
     return (
         <group ref={groupRef} position={[posX, posY, 0]}>
-            <Center top>
+            <Center>
                 <primitive object={clone} scale={scale} />
             </Center>
         </group>
@@ -96,33 +102,73 @@ export const HologramWorld: React.FC<{
     posY?: number;
     posX?: number;
     rotationSpeed?: number;
-}> = ({ baseColor, width, height, scale = 2, posY = 0, posX = 0, rotationSpeed = 0.01 }) => {
-    return (
-        <div style={{
-            width: '100%',
-            height: '100%',
-            background: 'radial-gradient(circle at center, #001a33 0%, #000000 80%)',
-            position: 'absolute',
-            top: 0,
-            left: 0
-        }}>
-            <ThreeCanvas
-                width={width}
-                height={height}
-                style={{
-                    backgroundColor: 'transparent',
-                }}
-                camera={{
-                    position: [0, 0, 5],
-                    fov: 50
-                }}
-            >
-                <Suspense fallback={null}>
-                    <ambientLight intensity={1} />
-                    <pointLight position={[10, 10, 10]} />
-                    <RotatingModel color={baseColor} scale={scale} posY={posY} posX={posX} rotationSpeed={rotationSpeed} />
-                </Suspense>
-            </ThreeCanvas>
-        </div >
-    );
-};
+    // Canvas Config Props
+    cameraPosition?: [number, number, number];
+    cameraFov?: number;
+    canvasWidth?: string;
+    canvasHeight?: string;
+}> = ({
+    baseColor,
+    width,
+    height,
+    scale = 2,
+    posY = 0,
+    posX = 0,
+    rotationSpeed = 0.01,
+    cameraPosition = [0, 0, 5],
+    cameraFov = 50,
+    canvasWidth = '100vw',
+    canvasHeight = '100vh'
+}) => {
+
+        // Manual Asset Loading Handle (Optional, but good practice for Naked Fiber)
+        const [handle] = React.useState(() => delayRender('Loading 3D Model'));
+
+        // We are using suspension which Remotion detects automatically in standard React components too, 
+        // but explicit handling is safer if we were doing custom loading. 
+        // For now, let's trust React Suspense + Remotion's global loop.
+        // If we need strict preloading, we'd use useGLTF.preload in a blocking way.
+
+        // Since useGLTF suspends, we need to signal when it's done if we wanted to block render.
+        // But @react-three/drei loaders suspend -> React Suspense -> Remotion waits for Suspense.
+        // So "Naked Fiber" should actually work out of the box with Suspense!
+
+        // Ensure handle is cleared
+        React.useEffect(() => {
+            continueRender(handle);
+        }, [handle]);
+
+
+        return (
+            <AbsoluteFill style={{
+                background: 'radial-gradient(circle at center, #001a33 0%, #000000 80%)',
+                // overflow: 'hidden' // Removed to test clipping
+            }}>
+                <Canvas
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: canvasWidth,
+                        height: canvasHeight,
+                        backgroundColor: 'transparent',
+                    }}
+                    camera={{
+                        position: cameraPosition,
+                        fov: cameraFov,
+                        aspect: width / height
+                    }}
+                    gl={{
+                        powerPreference: 'high-performance',
+                        antialias: true
+                    }}
+                >
+                    <Suspense fallback={null}>
+                        <ambientLight intensity={1} />
+                        <pointLight position={[10, 10, 10]} />
+                        <RotatingModel color={baseColor} scale={scale} posY={posY} posX={posX} rotationSpeed={rotationSpeed} />
+                    </Suspense>
+                </Canvas>
+            </AbsoluteFill >
+        );
+    };

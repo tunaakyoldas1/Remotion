@@ -25,8 +25,8 @@ const ProtocolTerminal: React.FC<ProtocolSurvivalProps> = (props) => {
         protocolColor = "#ffffff",
         flashSpeed = 15,
         // dataFlowSpeed = 1, // Removed
-        hologramSize = 2,
-        hologramY = 0.5,
+        hologramSize = 7,
+        hologramY = 0,
         hologramX = 0,
         hologramRotationSpeed = 0.01,
         threatText = "THREAT DETECTED......",
@@ -41,6 +41,13 @@ const ProtocolTerminal: React.FC<ProtocolSurvivalProps> = (props) => {
         scanlineIntensity = 0.6,
         noiseIntensity = 0.35,
         chromaticAberrationIntensity = 0.5,
+        // Canvas Config
+        canvasWidth = '100vw',
+        canvasHeight = '100vh',
+        cameraPositionX = 0,
+        cameraPositionY = 0,
+        cameraPositionZ = 5,
+        cameraFov = 50,
     } = content || {};
 
     // const { masterVolume = 1 } = audio || {}; // Removed unused
@@ -155,6 +162,10 @@ const dataOffsetY = (frame * dataFlowSpeed) % height;
                             posY={hologramY}
                             posX={hologramX}
                             rotationSpeed={hologramRotationSpeed}
+                            canvasWidth={canvasWidth}
+                            canvasHeight={canvasHeight}
+                            cameraPosition={[cameraPositionX, cameraPositionY, cameraPositionZ]}
+                            cameraFov={cameraFov}
                         />
                     </div>
                     <div style={{

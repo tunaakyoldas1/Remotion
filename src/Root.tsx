@@ -2,6 +2,10 @@ import "./index.css";
 import { Composition } from "remotion";
 import { MainSequence } from "./compositions/MainSequence/MainSequence";
 import { GothicCarriage } from "./compositions/Gothic/GothicCarriage";
+import { GothicDialogue } from "./compositions/Gothic/GothicDialogue";
+import { Crawler } from "./compositions/Crawler/Crawler";
+import { BioScanSchema } from "./compositions/Crawler/CrawlerSchema";
+import { GothicDialogueSchema } from "./compositions/Gothic/GothicSchema";
 
 import HologramTerminal from "./compositions/Hologram/HologramTerminal";
 import { HologramSchema } from "./compositions/Hologram/schema";
@@ -200,6 +204,102 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
       />
       <Composition
+        id="GothicDialogue"
+        component={GothicDialogue}
+        durationInFrames={600}
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={GothicDialogueSchema}
+        defaultProps={{
+          leftPortraitVisible: true,
+          leftPortraitActive: true,
+          leftPortraitX: 40,
+          leftPortraitY: -30,
+          leftPortraitScale: 0.24,
+          leftPortraitRotation: 0,
+          leftPortraitZIndex: 5,
+          rightPortraitVisible: false,
+          rightPortraitActive: false,
+          rightPortraitX: 0,
+          rightPortraitY: 0,
+          rightPortraitScale: 1,
+          rightPortraitRotation: 0,
+          rightPortraitZIndex: 5,
+          dialogueText: "",
+          characterName: "",
+          dialogueVisible: true,
+          typingSpeed: 0.1,
+          typingDelay: 0,
+          dialogueBoxX: 57.873,
+          dialogueBoxY: 83,
+          dialogueBoxScale: 1,
+          dialogueBoxWidth: 15,
+          dialogueBoxHeight: 7,
+          layoutX: -30,
+          layoutY: -0.233,
+          layoutScale: 0.902,
+          breathingIntensity: 0.5,
+          entranceDelay: 5,
+          mysticEffectIntensity: 1,
+          dialogueFontSize: 42,
+          dialogueFontFamily: '"Crimson Text", serif',
+          dialogueTextOffsetX: 0,
+          dialogueTextOffsetY: 0,
+          script: [
+            {
+              startFrame: 35,
+              dialogueText: "Pa...",
+              characterName: "",
+              leftPortraitVisible: true,
+              leftPortraitActive: true,
+              rightPortraitActive: false,
+              leftCharacterSrc: "assets/gothic_carriage/download (1).png",
+              mysticEffectIntensity: 0,
+              endFrame: 99,
+            },
+            {
+              startFrame: 100,
+              endFrame: 139,
+              dialogueText: "Silence, boy.",
+              characterName: "",
+              leftCharacterSrc:
+                "assets/gothic_carriage/bananator-1770406168688.png",
+              leftPortraitVisible: true,
+              leftPortraitActive: true,
+              rightPortraitActive: false,
+              mysticEffectIntensity: 2,
+              dialogueBoxWidth: 19,
+              dialogueBoxX: 60,
+            },
+            {
+              startFrame: 180,
+              dialogueText: "its dark",
+              mysticEffectIntensity: 0.5,
+              leftCharacterSrc: "assets/gothic_carriage/download (1).png",
+              endFrame: 200,
+            },
+            {
+              startFrame: 0,
+              endFrame: 0,
+              dialogueText: "",
+              characterName: "",
+              leftCharacterSrc: "",
+              rightCharacterSrc: "",
+              leftPortraitActive: false,
+              rightPortraitActive: false,
+              mysticEffectIntensity: 0,
+              dialogueBoxX: 0,
+              dialogueBoxY: 0,
+              dialogueBoxWidth: 0,
+              dialogueBoxHeight: 0,
+              dialogueBoxScale: 0,
+              dialogueFontSize: 0,
+            },
+          ],
+        }}
+      />
+      <Composition
         id="ProtocolSurvival"
         component={ProtocolTerminal}
         durationInFrames={600}
@@ -215,9 +315,9 @@ export const RemotionRoot: React.FC = () => {
             protocolColor: "#ffffff",
             flashSpeed: 25,
             dataFlowSpeed: 2,
-            hologramSize: 4.32,
-            hologramY: -1.43,
-            hologramX: 0.03,
+            hologramSize: 20,
+            hologramY: -3,
+            hologramX: 4.59,
             hologramRotationSpeed: 0.017,
             threatText: "THREAT DETECTED... ",
             crawlerText: "CRAWLER",
@@ -231,6 +331,12 @@ export const RemotionRoot: React.FC = () => {
             scanlineIntensity: 1,
             noiseIntensity: 1,
             chromaticAberrationIntensity: 1,
+            canvasWidth: "100vw",
+            canvasHeight: "100vh",
+            cameraPositionX: 20,
+            cameraPositionY: 20,
+            cameraPositionZ: 5,
+            cameraFov: 50,
           },
           assets: {
             colors: {
@@ -301,12 +407,77 @@ export const RemotionRoot: React.FC = () => {
         }}
       />
       <Composition
-        id="ProtocolTerminalDebug"
-        component={ProtocolTerminalDebug}
-        durationInFrames={300}
+        id="Crawler"
+        component={Crawler}
+        durationInFrames={600} // 20 seconds at 30fps
         fps={30}
         width={1920}
         height={1080}
+        schema={BioScanSchema}
+        defaultProps={{
+          scanTitle: {
+            text: "// ENTITY BIO-SCAN//",
+            color: "#ff003c",
+            font: "Orbitron" as const,
+            typingSpeed: 1.1,
+          },
+          scanLines: [
+            { text: "" },
+            { text: "> TYPE: EVASIVE" },
+            { text: "> RISK: RESOURCE DEPLETION" },
+            { text: "> SIGNATURE: HIGH ENERGY READING ", color: "#ff0000" },
+            { text: "> PROTOCOL: INTERCEPT & RECOVER" },
+            { text: "" },
+            {
+              text: ">> WARNING: TARGET DISRUPTS DRONE OPERATIONS.",
+              color: "#ffaaaa",
+              font: "Orbitron" as const,
+            },
+            {
+              text: ">> STATUS:  CARRYING HIGH-VALUE ASSETS.",
+              color: "#ffaaaa",
+              font: "Orbitron" as const,
+            },
+          ],
+          primaryColor: "#ff3333",
+          alertColor: "#ffaaaa",
+          backgroundColor: "rgba(20, 5, 5, 0.8)",
+          typingSpeed: 1.662,
+          positionX: 68.31,
+          positionY: 36.25,
+          boxScale: 0.8,
+          width: 719,
+          fontSize: 21,
+          engagementRules: {
+            scanTitle: {
+              text: "// RULES OF ENGAGEMENT //",
+              color: "#ff003c",
+              font: "Orbitron" as const,
+            },
+            scanLines: [
+              { text: "" },
+              { text: "> MANDATE: AUTHORIZED TO DISABLE" },
+              { text: "> TACTIC: IMMOBILIZE & FLANK" },
+              { text: "> PRIORITY: HIGH-YIELD EXTRACTION" },
+              { text: "" },
+              { text: "" },
+              {
+                text: ">> DIRECTIVE:  NEUTRALIZE THE TARGET.",
+                color: "#ffaaaa",
+                font: "Orbitron" as const,
+              },
+              {
+                text: ">> GOAL: RECLAIM STOLEN ASSETS.",
+                color: "#ffaaaa",
+                font: "Orbitron" as const,
+              },
+            ],
+            positionX: 4,
+            positionY: 33,
+            typingSpeed: 2.7,
+            width: 500,
+          },
+        }}
       />
     </>
   );

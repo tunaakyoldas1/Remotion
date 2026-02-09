@@ -44,6 +44,14 @@ const ProtocolSpecifics = z.object({
     scanlineIntensity: z.number().min(0).max(1).step(0.05).describe("Scanline Intensity"),
     noiseIntensity: z.number().min(0).max(1).step(0.05).describe("Noise Intensity"),
     chromaticAberrationIntensity: z.number().min(0).max(1).step(0.05).describe("Chromatic Aberration"),
+
+    // Canvas Configuration
+    canvasWidth: z.string().describe("Canvas Width (CSS)"),
+    canvasHeight: z.string().describe("Canvas Height (CSS)"),
+    cameraPositionX: z.number().step(0.1).describe("Camera X Position"),
+    cameraPositionY: z.number().step(0.1).describe("Camera Y Position"),
+    cameraPositionZ: z.number().step(0.1).describe("Camera Z Position (Distance)"),
+    cameraFov: z.number().min(10).max(120).step(1).describe("Camera Field of View"),
 });
 
 export const ProtocolSurvivalSchema = z.object({
